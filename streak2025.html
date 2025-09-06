@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Streak của tôi</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #141E30, #243B55);
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      margin: 20px;
+      font-size: 2.5em;
+      text-shadow: 0 0 10px #00f7ff;
+    }
+
+    #streak {
+      font-size: 1.5em;
+      margin-bottom: 10px;
+    }
+
+    .btn-reset {
+      background: #ff006e;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1em;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 30px;
+      box-shadow: 0 0 10px #ff4fa2;
+      transition: transform 0.2s;
+    }
+
+    .btn-reset:hover {
+      transform: scale(1.05);
+      background: #ff4fa2;
+    }
+
+    .tasks {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    .task {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 20px;
+      font-size: 1.3em;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    .task:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .done {
+      background: rgba(0, 255, 100, 0.3);
+      box-shadow: 0 0 15px #00ff88;
+    }
+
+    .time {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.9em;
+      color: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 Streak của tôi 🔥</h1>
+  <div id="streak">Streak: 0 ngày</div>
+  <button class="btn-reset" onclick="resetStreak()">🔄 Reset</button>
+
+  <div class="tasks">
+    <div class="task" onclick="toggleTask(this, 'book')">📖 Đọc sách <span class="time"></span></div>
+    <div class="task" onclick="toggleTask(this, 'video')">🎬 Edit video <span class="time"></span></div>
+    <div class="task" onclick="toggleTask(this, 'guitar')">🎸 Học guitar <span class="time"></span></div>
+    <div class="task" onclick="toggleTask(this, 'gym')">🏋️ Gym <span class="time"></span></div>
+  </div>
+
+  <script>
+    let streak = parseInt(localStorage.getItem("streak")) || 0;
+    let tasksDone = JSON.parse(localStorage.getItem("tasksDone")) || {};
+    let lastDate = localStorage.getItem("lastDate");
+
+    function getToday() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function getTimeNow() {
+      let now = new Date();
+      return now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    let today = getToday();
+
+    if (lastDate !== today) {
+      if (lastDate) {
+        let last = new Date(lastDate);
+        let diff = Math.floor((new Date(today) - last) / (1000 * 60 * 60 * 24));
+        if (diff === 1) {
+          tasksDone = {};
+        } else {
+          streak = 0;
+          tasksDone = {};
+        }
+      }
+      localStorage.setItem("lastDate", today);
+    }
+
+    document.getElementById("streak").innerText = "Streak: " + streak + " ngày";
+
+    document.querySelectorAll(".task").forEach(task => {
+      let key = task.getAttribute("onclick").split("'")[1];
+      if (tasksDone[key]) {
+        task.classList.add("done");
+        task.querySelector(".time").innerText = "✔ Lúc " + tasksDone[key];
+      }
+    });
+
+    function toggleTask(element, key) {
+      if (!element.classList.contains("done")) {
+        element.classList.add("done");
+        let timeNow = getTimeNow();
+        element.querySelector(".time").innerText = "✔ Lúc " + timeNow;
+        tasksDone[key] = timeNow;
+
+        if (Object.keys(tasksDone).length === document.querySelectorAll(".task").length) {
+          streak++;
+          localStorage.setItem("streak", streak);
+        }
+      } else {
+        element.classList.remove("done");
+        element.querySelector(".time").innerText = "";
+        delete tasksDone[key];
+      }
+
+      document.getElementById("streak").innerText = "Streak: " + streak + " ngày";
+      localStorage.setItem("tasksDone", JSON.stringify(tasksDone));
+    }
+
+    function resetStreak() {
+      if (confirm("Bạn có chắc muốn reset streak không?")) {
+        streak = 0;
+        tasksDone = {};
+        localStorage.setItem("streak", streak);
+        localStorage.setItem("tasksDone", JSON.stringify(tasksDone));
+        localStorage.setItem("lastDate", getToday());
+
+        document.getElementById("streak").innerText = "Streak: 0 ngày";
+        document.querySelectorAll(".task").forEach(task => {
+          task.classList.remove("done");
+          task.querySelector(".time").innerText = "";
+        });
+      }
+    }
+  </script>
+</body>
+</html>
